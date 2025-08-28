@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { DropDownIntention } from "../intention/dropDownIntention";
-import { useTarotStore, getRenderedIntention } from "../useTarotStore";
-import { SPREADS } from "../lib/questionDropDown";
+import { useTarotStore } from "../useTarotStore";
+import { SPREADS } from "../lib/spreads";
 
 export function SelectorBar() {
   const {
@@ -21,7 +21,6 @@ export function SelectorBar() {
 
   const currentSpread = SPREADS.find(spread => spread.id === spreadId);
   const categoriesWithoutCustom = currentSpread?.categories.filter(cat => cat.id !== "custom") || [];
-  const renderedIntention = getRenderedIntention(selectedIntentionId, relationshipName, customIntentionText);
 
   const handleWriteOwnIntention = () => {
     setIntentionMode("own");
@@ -191,13 +190,6 @@ export function SelectorBar() {
                   )}
                 </div>
               )}
-            </div>
-          )}
-
-          {/* Show rendered intention when available */}
-          {renderedIntention && (
-            <div className="text-sm text-gray-600 italic bg-gray-50 p-3 rounded">
-              "{renderedIntention}"
             </div>
           )}
         </div>

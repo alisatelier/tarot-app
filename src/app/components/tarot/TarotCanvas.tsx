@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useMemo } from "react";
 import * as PIXI from "pixi.js";
 import Matter from "matter-js";
-import { useTarotStore, ALL_CARD_IDS } from "./useTarotStore";
+import { useTarotStore, ALL_CARD_IDS, getRenderedIntention } from "./useTarotStore";
 import { CardInteractions } from "./utils/CardInteractions";
 import { LabelPositioning } from "./utils/LabelPositioning";
 import { bgPath } from "./utils/background";
@@ -28,8 +28,6 @@ import {
   getPathsForIntention,
 } from "./lib/spreads";
 import { waitForFont } from "./utils/fontLoader";
-import { makeIntentionStore } from "./intention/useIntentionStore";
-import { useResolvedIntention } from "./intention/useResolvedIntention";
 import { flattenIntentions } from "./intention/flattenIntentions";
 
 const { Engine, Runner, Bodies, Composite, Body } = Matter;
@@ -121,6 +119,7 @@ export default function TarotCanvas() {
     spreadId,
     selectedIntentionId,
     relationshipName,
+    customIntentionText,
     setSpreadId,
     setSelectedIntentionId,
     setRelationshipName,
@@ -130,6 +129,8 @@ export default function TarotCanvas() {
   const [colorway, setColorway] = useState<Colorway>("pink");
   const [dealing, setDealing] = useState(false);
   const [assignments, setAssignments] = useState<SlotAssignment[]>([]);
+  const [spreadPulled, setSpreadPulled] = useState(false);
+  const [displayedIntention, setDisplayedIntention] = useState<string>("");
 
   // Create a spread object from spreadId with proper slot data
   const spread = useMemo(() => {
@@ -484,6 +485,12 @@ export default function TarotCanvas() {
     }
   }, [colorway]);
 
+  // Reset spread state when spread changes
+  useEffect(() => {
+    setSpreadPulled(false);
+    setDisplayedIntention("");
+  }, [spreadId, selectedIntentionId]);
+
   // Read colorway from URL
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -497,6 +504,11 @@ export default function TarotCanvas() {
   const dealToSpread = async () => {
     if (!appRef.current || !engineRef.current) return;
     if (dealing) return;
+
+    // Capture the current intention and show overlay immediately
+    const currentIntention = resolvedIntention;
+    setDisplayedIntention(currentIntention);
+    setSpreadPulled(true); // Show intention overlay right away
 
     setDealing(true);
     try {
@@ -526,32 +538,10 @@ export default function TarotCanvas() {
       setDealing(false);
     }
   };
-  const useIntentionStore = useMemo(
-    () => makeIntentionStore(spread.id),
-    [spread.id]
-  );
 
-  const intentions = useMemo(() => {
-    // Convert the complex spread to simplified format for flattenIntentions
-    const simpleSpread = {
-      id: spread.id,
-      title: spread.title,
-      slots: spread.slots,
-      categories: spread.categories.map((cat) => ({
-        id: cat.id,
-        title: cat.title,
-        intentions: cat.intentions.map((intention) => ({
-          id: intention.id,
-          kind: "simple" as const,
-          label: intention.label,
-          requiresName: intention.requiresName,
-        })),
-      })),
-    };
-    return flattenIntentions(simpleSpread, { relationshipName });
-  }, [spread, relationshipName]);
-
-  const resolvedIntention = useResolvedIntention(useIntentionStore);
+  const resolvedIntention = useMemo(() => {
+    return getRenderedIntention(selectedIntentionId, relationshipName, customIntentionText);
+  }, [selectedIntentionId, relationshipName, customIntentionText]);
 
   const onPull = async () => {
     const intention = resolvedIntention; // <-- exact string (custom or preset)
@@ -589,15 +579,44 @@ export default function TarotCanvas() {
             className="px-4 py-2 rounded-md bg-brandnavy text-white hover:bg-brandpink hover:text-black transition"
             disabled={dealing}
           >
-            {dealing ? "Pulling..." : "Pull Spread"}
+            {dealing ? "Pulling..." : spreadPulled ? "Pull Again" : "Pull Spread"}
           </button>
         </div>
+
+        {/* Mobile intention display - below controls */}
+        {spreadPulled && displayedIntention && (
+          <div className="block md:hidden mb-4 text-center">
+            <div 
+              className="text-neutral-800 text-xlg italic px-4"
+              style={{ 
+                fontFamily: 'Bloverly, serif'
+              }}
+            >
+              {displayedIntention}
+            </div>
+          </div>
+        )}
 
         {/* Canvas */}
         <div
           ref={containerRef}
-          className="tarot-canvas-container w-full h-[70vh] rounded-2xl border bg-neutral-50 overflow-hidden"
+          className="tarot-canvas-container w-full h-[70vh] rounded-2xl border bg-neutral-50 overflow-hidden relative"
         >
+          {/* Desktop intention overlay - on canvas */}
+          {spreadPulled && displayedIntention && (
+            <div className="hidden md:flex absolute top-8 left-0 right-0 z-10 justify-center pointer-events-none">
+              <div 
+                className="text-white text-2xl italic text-center px-4"
+                style={{ 
+                  fontFamily: 'Bloverly, serif',
+                  textShadow: '1px 1px 2px rgba(0,0,0,0.8)'
+                }}
+              >
+                {displayedIntention}
+              </div>
+            </div>
+          )}
+          
           <div
             className={`tarot-canvas-background ${colorway} ${
               backgroundReady ? "loaded" : ""
