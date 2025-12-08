@@ -201,3 +201,5 @@ index 0000000000000000000000000000000000000000..7ccd7ace079227a7af648ff965a03560
 +  - `pathAVsBSpreadDef`, `thisOrThatSpreadDef` – dynamic spread generators.
 +  - `getPathsForIntention` – retrieves intention path names.
 +
+
+

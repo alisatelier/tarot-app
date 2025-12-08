@@ -234,17 +234,17 @@ export const SPREADS: Spread[] = [
   // ------------------------------------------------------------
   {
     id: "fml",
-    title: "Focus • Moving Forward • Letting Go",
+    title: "Focus • Letting Go • Moving Forward",
     slots: [
       { profile: "desktop", idKey: "focus-3", cardLabel: "Focus", xPerc: 50, yPerc: 35 },
-      { profile: "desktop", idKey: "forward-3", cardLabel: "Moving Forward", xPerc: 30, yPerc: 65 },
-      { profile: "desktop", idKey: "letgo-3", cardLabel: "Letting Go", xPerc: 70, yPerc: 65 },
+      { profile: "desktop", idKey: "letgo-3", cardLabel: "Letting Go", xPerc: 30, yPerc: 65 },
+      { profile: "desktop", idKey: "forward-3", cardLabel: "Moving Forward", xPerc: 70, yPerc: 65 },
       { profile: "tablet", idKey: "focus-3", cardLabel: "Focus", xPerc: 50, yPerc: 35 },
-      { profile: "tablet", idKey: "forward-3", cardLabel: "Moving Forward", xPerc: 30, yPerc: 65 },
-      { profile: "tablet", idKey: "letgo-3", cardLabel: "Letting Go", xPerc: 70, yPerc: 65 },
+      { profile: "tablet", idKey: "letgo-3", cardLabel: "Letting Go", xPerc: 30, yPerc: 65 },
+      { profile: "tablet", idKey: "forward-3", cardLabel: "Moving Forward", xPerc: 70, yPerc: 65 },
       { profile: "mobile", idKey: "focus-3", cardLabel: "Focus", xPerc: 50, yPerc: 35 },
-      { profile: "mobile", idKey: "forward-3", cardLabel: "Moving Forward", xPerc: 30, yPerc: 65 },
-      { profile: "mobile", idKey: "letgo-3", cardLabel: "Letting Go", xPerc: 70, yPerc: 65 },
+      { profile: "mobile", idKey: "letgo-3", cardLabel: "Letting Go", xPerc: 30, yPerc: 65 },
+      { profile: "mobile", idKey: "forward-3", cardLabel: "Moving Forward", xPerc: 70, yPerc: 65 },
     ],
     categories: [
       {
